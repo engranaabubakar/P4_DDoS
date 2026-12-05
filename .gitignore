@@ -1,0 +1,10 @@
+build/
+build.log
+__pycache__/
+*.pyc
+*.pcap
+*.pt
+*.metrics.json
+runs/
+.pytest_cache/
+results/

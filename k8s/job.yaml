@@ -1,0 +1,36 @@
+# 5GDAD-UPF test job: BMv2 + functional tests + 5GDAD closed loop inside one pod (own network namespace).
+# Results are written to the hostPath below on the node that runs the pod.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: p4-5gdad-test
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upf-5gdad-test
+  namespace: p4-5gdad-test
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      tolerations:                     # small test job; allows scheduling on a node that reports disk pressure
+      - {key: node.kubernetes.io/disk-pressure, operator: Exists, effect: NoSchedule}
+      containers:
+      - name: upf
+        image: docker.io/library/p4ddos-5gdad-upf:test
+        imagePullPolicy: Never
+        env:
+        - {name: OUT, value: /out}
+        securityContext:
+          capabilities: {add: ["NET_ADMIN"]}
+        resources:
+          requests: {cpu: "2", memory: 2Gi}
+          limits: {cpu: "4", memory: 4Gi}
+        volumeMounts:
+        - {name: out, mountPath: /out}
+      volumes:
+      - name: out
+        hostPath: {path: /srv/p4ddos-results, type: DirectoryOrCreate}
